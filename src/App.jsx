@@ -42,19 +42,38 @@ const animesData = [
 
 export default function App() {
   const [animes, setAnimes] = useState(animesData);
+  const [selectedAnime, setSelectedAnime] = useState(animes[0]);
+
+  function handleSelectedAnime(id) {
+    const newAnime = animes.filter((anime) => anime.mal_id === id);
+    setSelectedAnime(newAnime[0]);
+  }
+
   return (
     <>
-      <NavBar animes={animes}/>
-      <Main animes={animes}/>
+      <NavBar>
+        <Search>
+          <NumResult animes={animes} />
+        </Search>
+      </NavBar>
+
+      <Main>
+        <Box>
+          <AnimeList animes={animes} onSelectedAnime={handleSelectedAnime} />
+        </Box>
+        <Box>
+          <AnimeDetail selectedAnime={selectedAnime} />
+        </Box>
+      </Main>
     </>
   );
 }
 
-function NavBar({animes}) {
+function NavBar({ children }) {
   return (
     <nav className="nav-bar">
       <Logo />
-      <Search animes={animes}/>
+      {children}
     </nav>
   );
 }
@@ -69,11 +88,11 @@ function Logo() {
   );
 }
 
-function Search({animes}) {
+function Search({ children }) {
   return (
     <div className="search-container">
       <SearchInput />
-      <NumResult animes={animes}/>
+      {children}
     </div>
   );
 }
@@ -90,7 +109,7 @@ function SearchInput() {
     />
   );
 }
-function NumResult({animes}) {
+function NumResult({ animes }) {
   return (
     <p className="search-results">
       Found <strong>{animes.length}</strong> results
@@ -98,22 +117,30 @@ function NumResult({animes}) {
   );
 }
 
-function Main({animes}) {
-  const [selectedAnime, setSelectedAnime] = useState(animes[0]);
-
-  function handleSelectedAnime(id) {
-    const newAnime = animes.filter((anime) => anime.mal_id === id);
-    setSelectedAnime(newAnime[0]);
-  }
-
+function Main({ children }) {
   return (
     <main className="main">
-      <ListBox animes={animes} onSelectedAnime={handleSelectedAnime} />
-      <SelectedBox selectedAnime={selectedAnime} />
+      {/* <ListBox animes={animes} onSelectedAnime={handleSelectedAnime} />
+      <SelectedBox selectedAnime={selectedAnime} /> */}
+      {children}
     </main>
   );
 }
+function Box({ children }) {
+  const [isOpen, setIsOpen1] = useState(true);
 
+  return (
+    <div className="box">
+      <button
+        className="btn-toggle"
+        onClick={() => setIsOpen1((open) => !open)}
+      >
+        {isOpen ? "–" : "+"}
+      </button>
+      {isOpen && children}
+    </div>
+  );
+}
 function ListBox({ animes, onSelectedAnime: handleSelectedAnime }) {
   const [isOpen1, setIsOpen1] = useState(true);
 
@@ -128,6 +155,20 @@ function ListBox({ animes, onSelectedAnime: handleSelectedAnime }) {
       {isOpen1 && (
         <AnimeList animes={animes} onSelectedAnime={handleSelectedAnime} />
       )}
+    </div>
+  );
+}
+function SelectedBox({ selectedAnime }) {
+  const [isOpen2, setIsOpen2] = useState(true);
+  return (
+    <div className="box">
+      <button
+        className="btn-toggle"
+        onClick={() => setIsOpen2((open) => !open)}
+      >
+        {isOpen2 ? "–" : "+"}
+      </button>
+      {isOpen2 && <AnimeDetail selectedAnime={selectedAnime} />}
     </div>
   );
 }
@@ -156,21 +197,6 @@ function Anime({ anime, onSelectedAnime: handleSelectedAnime }) {
         </p>
       </div>
     </li>
-  );
-}
-
-function SelectedBox({ selectedAnime }) {
-  const [isOpen2, setIsOpen2] = useState(true);
-  return (
-    <div className="box">
-      <button
-        className="btn-toggle"
-        onClick={() => setIsOpen2((open) => !open)}
-      >
-        {isOpen2 ? "–" : "+"}
-      </button>
-      {isOpen2 && <AnimeDetail selectedAnime={selectedAnime} />}
-    </div>
   );
 }
 
